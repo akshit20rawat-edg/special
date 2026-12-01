@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Surprise 🌻</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;min-height:100vh;
+ font-family:"Segoe UI",Arial,sans-serif;
+ color:#63394d;
+ background:linear-gradient(135deg,#ffe5f0,#fff4d8,#e9f8ee);
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;overflow-x:hidden
+}
+
+.card{
+ width:min(760px,100%);
+ background:rgba(255,255,255,.88);
+ border:2px solid #fff;border-radius:28px;
+ padding:clamp(20px,5vw,38px);
+ box-shadow:0 15px 45px #c987a533;
+ text-align:center;position:relative;overflow:hidden
+}
+
+h1{color:#d14c83;margin:.2em 0 .5em;font-size:clamp(1.6rem,5vw,2.5rem)}
+p{font-size:1.08rem;line-height:1.7;white-space:pre-wrap}
+
+button{
+ border:0;border-radius:999px;background:#e85d91;color:white;
+ padding:13px 22px;font-size:1rem;font-weight:700;
+ cursor:pointer;margin:8px;box-shadow:0 5px 12px #e85d9133;
+ transition:.2s
+}
+
+button:hover{transform:translateY(-2px)}
+.secondary{background:#f4a6c5;color:#63394d}
+.hidden{display:none!important}
+
+input{
+ padding:14px;border:2px solid #f3b1cb;border-radius:16px;
+ width:min(300px,90%);font-size:1rem;text-align:center;
+ outline:none;margin:10px
+}
+
+.message{
+ background:#fff5fa;border:1px dashed #e8a5c2;
+ border-radius:20px;padding:18px;text-align:left;margin:18px 0
+}
+
+.memory-photo{
+ background:#fff;padding:12px 12px 20px;
+ box-shadow:0 8px 25px #86536c22;
+ transform:rotate(-1deg);margin:15px auto;
+ max-width:540px;border-radius:8px
+}
+
+.memory-photo img,.memory-photo video{
+ display:block;width:100%;max-height:65vh;
+ object-fit:contain;background:#fceaf2;border-radius:5px
+}
+
+.caption{margin-top:12px;color:#9d5474;font-size:.95rem}
+.music-label{font-size:.9rem;color:#b05c82;margin:12px}
+
+.flower-grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:14px;margin:20px auto;max-width:420px
+}
+
+.flower-choice{
+ background:#fff5fa;border:2px solid #f6bfd4;
+ border-radius:22px;padding:22px 10px;
+ color:#63394d;font-size:1.2rem;box-shadow:none
+}
+
+.flower-emoji{font-size:3rem;display:block;margin-bottom:10px}
+
+.stickers{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:10px;margin:20px 0
+}
+
+.stickers img{
+ width:min(32%,130px);height:auto;object-fit:contain;
+ animation:bob 3s ease-in-out infinite
+}
+
+@keyframes bob{
+ 0%,100%{transform:translateY(0) rotate(-3deg)}
+ 50%{transform:translateY(-8px) rotate(3deg)}
+}
+
+.heart,.flower-rain{
+ position:fixed;top:-40px;pointer-events:none;
+ animation:fall linear forwards;z-index:100
+}
+
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg);opacity:.1}
+}
+
+#finalText{
+ font-size:clamp(1.4rem,4vw,2rem);
+ color:#d14c83;font-weight:800
+}
+
+#batmanImage{
+ width:min(260px,80%);border-radius:20px;
+ display:block;margin:15px auto
+}
+
+#celebration{font-size:3rem}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+<!-- SCREEN 1: NAME -->
+<section id="nameSection">
+<h1>Heheee, one little question firsttt 💗</h1>
+<p>Who is the boy you are in love with? 👀</p>
+
+<input id="nameInput" placeholder="His name..." autocomplete="off">
+
+<br>
+<button onclick="checkName()">Submit 💗</button>
+<p id="nameError"></p>
+</section>
+
+<!-- SCREEN 2: BATMAN -->
+<section id="batmanSection" class="hidden">
+<h1>HEHEHEHE YESSS 😭💗</h1>
+
+<img id="batmanImage"
+     src="batman.png"
+     alt="Heart-eyes Batman"
+     onerror="this.style.display='none';document.getElementById('batmanError').style.display='block'">
+
+<p id="batmanError" style="display:none;color:#d14c83">
+Batman image could not load. Check that batman.png is in the same folder as index.html.
+</p>
+
+<p>AM Your batman rightt blehhh, noobbb 😝💗</p>
+
+<button onclick="goToPin()">Press this ❤️</button>
+</section>
+
+<!-- SCREEN 3: PIN -->
+<section id="pinSection" class="hidden">
+<h1>A little secret codeee 👀</h1>
+<p>Enter the secret PIN to continueee(Hint: Day and month 4digitss) 💗</p>
+
+<input id="pinInput" inputmode="numeric" placeholder="Enter PIN">
+
+<br>
+<button onclick="checkPin()">Unlock 💗</button>
+<p id="pinError"></p>
+</section>
+
+<!-- SCREEN 4: CELEBRATION -->
+<section id="celebrationSection" class="hidden">
+<h1>YAYYYYY 🥹💗🌻</h1>
+<div id="celebration">🌻💗🌷💞</div>
+<p>Heheee, now let's go to the next little surpriseee!</p>
+
+<button onclick="goToFlowers()">Continueee 🌸</button>
+</section>
+
+<!-- SCREEN 5: FLOWERS -->
+<section id="flowerSection" class="hidden">
+<h1>Which flowers are your favourite, cutttieee? 🌸</h1>
+<p>Pick oneeee hehehee 💗</p>
+
+<div class="flower-grid">
+
+<button class="flower-choice" onclick="chooseFlower('rose')">
+<span class="flower-emoji">🌹</span>
+Rose
+</button>
+
+<button class="flower-choice" onclick="chooseFlower('lily')">
+<span class="flower-emoji">🌷</span>
+Lily
+</button>
+
+<button class="flower-choice" onclick="chooseFlower('jasmine')">
+<span class="flower-emoji">🌼</span>
+Jasmine
+</button>
+
+<button class="flower-choice" onclick="chooseFlower('sunflower')">
+<span class="flower-emoji">🌻</span>
+Sunflower
+</button>
+
+</div>
+
+<p id="flowerMessage"></p>
+</section>
+
+<!-- SCREEN 6: INTRO -->
+<section id="introSection" class="hidden">
+<h1>Heheee, let's make some memories nowww 🥹💗</h1>
+
+<p>
+Some little moments...
+
+Some things I wanted to tell you...
+
+And a little surprise waiting aheadtt 💗
+</p>
+
+<p>Ready? Hehehee 🌻</p>
+
+<button onclick="startMemories()">Let's goo 💗</button>
+</section>
+
+<!-- SCREEN 7: MEMORIES -->
+<section id="memorySection" class="hidden">
+<div id="memoryContent"></div>
+
+<button id="musicToggle" class="secondary" onclick="toggleMusic()">
+♫ Play / Pause
+</button>
+
+<br>
+
+<button id="backBtn" class="secondary" onclick="prevMemory()">← Previous</button>
+
+<button id="nextBtn" onclick="nextMemory()">Next memory →</button>
+</section>
+
+<!-- FINAL SCREEN -->
+<section id="finalSection" class="hidden">
+<h1>And one last little thing... 🌻</h1>
+
+<p id="finalText">
+End of slides 🥹 but starting of my infinitee lovee for uuu myy cutttieee my rasmalaaiiiii lovee uuuuuuuuuu 💗💗💗
+</p>
+
+<p>🌻💗🌻</p>
+
+<div class="stickers">
+<img src="sticker1.png" alt="Sticker 1">
+<img src="sticker2.png" alt="Sticker 2">
+<img src="sticker3.png" alt="Sticker 3">
+<img src="sticker4.png" alt="Sticker 4">
+<img src="sticker5.png" alt="Sticker 5">
+<img src="sticker6.png" alt="Sticker 6">
+<img src="sticker7.png" alt="Sticker 7">
+<img src="sticker8.png" alt="Sticker 8">
+<img src="sticker9.png" alt="Sticker 9">
+<img src="sticker10.png" alt="Sticker 10">
+</div>
+
+<p>🌷 Sending flowers, love, and lots of little hearts! 🌷</p>
+
+<button onclick="flowerRain()">Make it rain flowers 🌸</button>
+
+<button class="secondary" onclick="heartRain()">Make it rain hearts 💗</button>
+
+<button class="secondary" onclick="toggleFinalMusic()">♫ Play / Pause final song</button>
+
+<button class="secondary" onclick="restart()">Replay ↺</button>
+</section>
+
+</div>
+
+<script>
+
+/* NAVIGATION */
+
+function hideAll(){
+ const sections=[
+  "nameSection","batmanSection","pinSection",
+  "celebrationSection","flowerSection","introSection",
+  "memorySection","finalSection"
+ ];
+
+ sections.forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+}
+
+function showSection(id){
+ hideAll();
+ document.getElementById(id).classList.remove("hidden");
+}
+
+/* NAME */
+
+function checkName(){
+ const name=document.getElementById("nameInput").value.trim();
+
+ if(name.toLowerCase()==="akshit"){
+  showSection("batmanSection");
+  heartRain();
+ }else{
+  document.getElementById("nameError").textContent=
+   "Heheee, try againnn 😝💗";
+ }
+}
+
+/* BATMAN */
+
+function goToPin(){
+ showSection("pinSection");
+}
+
+/* PIN */
+
+function checkPin(){
+ const pin=document.getElementById("pinInput").value.trim();
+
+ if(pin==="1811"){
+  showSection("celebrationSection");
+  heartRain();
+ }else{
+  document.getElementById("pinError").textContent=
+   "Nopeee hehehee, try again 💗";
+ }
+}
+
+/* CELEBRATION */
+
+function goToFlowers(){
+ showSection("flowerSection");
+}
+
+/* FLOWER GAME */
+
+function chooseFlower(flower){
+
+ const message=document.getElementById("flowerMessage");
+
+ if(flower==="sunflower"){
+  message.innerHTML="HEHEHEHE YESSS 🌻💗 You got itttt!";
+  setTimeout(()=>{
+   showSection("introSection");
+  },1200);
+ }else{
+  const replies={
+   rose:"Nooo nooo hehehee, try againnn 😝🌹",
+   lily:"Heheee not this oneee 😝🌷",
+   jasmine:"Almosttt? Nooo hehehee try againnn 🌼"
+  };
+
+  message.textContent=replies[flower];
+ }
+}
+
+/* INTRO */
+
+function startMemories(){
+ current=0;
+ showSection("memorySection");
+ renderMemory();
+}
+
+/* MEMORY DATA */
+
+const memories=[
+ {
+  title:"Memory 1 🌷",
+  media:["photo1.jpg","video1.mp4"],
+  message:"Sakshiii cutuuuu 💗 I don't know why, but I just love youuu. And honestly, I don't think I even need a reason to love you. It's just you, being you, and somehow that's enough to make me feel so much. I don't need some big reason or a list of things to explain it, because I just love you, and I genuinely feel so lucky that I got to know you. Somewhere along the way, you became someone I feel I can trust, someone I can talk to without thinking too much, someone who would listen to all my bhondu talks and somehow tolerate my nonsense haha. And that's something I really, really appreciate about you.I love talking to you, even when we're literally talking about the most random things ever, even when neither of us has anything particularly interesting to say, even when it's just silly talks, teasing, laughing or being noobsss. I still enjoy it. I could talk to you throughout the day and somehow still have more things to tell you. And yes, I lovvvve listening to your voice toooo, although madam still doesn't send voice notesttt 😭 hahaha. I just wish that Anywheredoor existed so you could suddenly prakat ho jaooo right in front of me hahaha.And sachiii, sahi hai noob bhai ki vajah se I got such an awesome girl in my lifeee. Hehehe, thanks to Devil Bhaiya alsooo, warna who knows how our paths would've crossed. 😭💗 I'm genuinely glad that I got to know you, cutuu, and that all these silly talks, little moments and memories became a part of my life.Nuubbbuuuuuu 💗🌻 ..",
+  song:"song1.m4a",
+  sticker:"sticker5.png"
+ },
+ {
+  title:"Memory 2 💗",
+  media:["eyes.jpg","photo2.jpg"],
+  message:"Sakshiii cutuuuu 👀💗 Apkii eyes are soo shiningggg, like seriously how are they soo pretttyyyyy 😭💗 Everytime I look at them, I somehow fall in love all over again and again hehe. I genuinely don't even know how many times maine ye aankhon ki pic dekh li hogiii😂.But yeahhhh, BEST EYESS EVERrrrr,.There's just something about them that I really, really loveee, and I could keep looking at them and still be like hayeeee, kitni prettyyyyy hehe. Love themmm soo muchhh. 💗👀AND THAT MARATHI SAREEEEE 😭😭💗 Aaye hayeeee, kitniiii sundarrr dikh ri ho usmeee, bilkull meriii dikhh ri hoooooooo 😝😭💗.I swearrr, you looked sooo beautiful in ittt, and that picture is definitely one of the besttt. Nazar na lageee, cutuuuu 🧿💗.",
+  song:"song2.mp3",
+  sticker:"sticker8.png"
+ },
+ {
+  title:"Memory 3 🌻",
+  media:["videocall1.jpg","videocall1_V1.mp4","videocall2.mp4"],
+  message:"Sakshiii cutuuuuu 📱💗..Yeee, this has to be one of the besttt moments everrrr, like genuinely I enjoyed these moments the mostttt hehe. Aadat si ho gayi thi roj video calls karne ki, baithke kuch bhii baate karne kii, random bakwaas, teasing, laughing and just enjoying our timeee. And honestly, majaaa bhii aata tha mastttt hahaha, kabhi kabhi pata bhii nahi chalta tha kitna time ho gaya talkinggg. It was just so funnn, and I really loved these little moments sooo muchhh. Khairrr, abhi toh exams ki vajha se dono busy hainnn, but phir vapis karenge ye sab faltu kaammm hehe, padhai ke beech mein thodiii si noobdii-noobbii bakwaas toh banti hai naaa 😭😂💗. And kitni cutieee dikhtiii video calls meee, seriouslyyy, mann karta apko hi dekhu bassss, noobdiii 😭💗. These calls genuinely became some of my favourite moments, and I'm soo glad ki I got to experience all this with youuuu. 🌷",
+  song:"song3.m4a",
+  sticker:"sticker3.png"
+ },
+ {
+  title:"Memory 4 🥹",
+  media:["kurti.jpg","kurti.mp4"],
+  message:"Sakshiii cutuuuuu 😭💗 Bas ye pic dekh ke toh mai pighal hi gaya tha, my first heart attack hahahaha 😭. The moment you sent these pics I was literally like WHATTTT, itniiii sundarrr, gorgeousss, cuteee, hayeeeeee, kya hi batauuuu 😭💗.  I genuinely didn't know what to say for a moment because you looked sooo beautiful in ittt, like seriously, kitni sundar dikh re theee, and I just kept staring at the pic hehe. Sometimes you send a picture and I just go blehhhh because I don't even know how to explain how pretty you look hahaha. And this was definitely one of those momentsss. Cutuuuu, nazar na lageee 🧿💗.",
+  song:"song4.m4a",
+  sticker:"sticker10.png"
+ },
+ {
+  title:"Memory 5 💞",
+  media:["photo5.jpg"],
+  message:"Sakshiii cutuuuu 🌻💗 U in sareeeee is literally a deviiii yarrr, bas aur kuch ni bolungaaa, bas dekhta rahunga aur dekhta rahungaaa, admire karunga hehe 😭💗. Like itniiii sundarrrr, aye hayeeee, how can someone look this prettyyy seriouslyyy. I swearrr, the moment I saw this pic I was just like yarrrr, this girl is sooo beautifulllll, and she's the one I get to talk to every dayyy😭💗.And honestly yarrr, knowing that you love me too just makes this all feel even more special. I don't want to take that for granted, not even for a second. There is no way I'm going to intentionally hurt your heart or make you regret trusting me. I want to treat you with the same sweetness, care and respect that you give meee or moree. You're genuinely so sweet with me, and I don't even know how to explain it properly, but I just feel ittt. Yaarrr, I really appreciate you, and I hope I always make you feel valued, cared for and happy toooo. 💗🌻",
+  song:"song5.m4a",
+  sticker:"sticker11.png"
+ }
+];
+
+let current=0;
+let activeAudio=null;
+let finalAudio=null;
+
+const memoryContent=document.getElementById("memoryContent");
+
+/* RENDER MEMORY */
+
+function renderMemory(){
+ const m=memories[current];
+ const mediaList=Array.isArray(m.media)?m.media:(m.media?[m.media]:[]);
+ let mediaHTML="";
+
+ if(mediaList.length){
+  mediaHTML=mediaList.map(filename=>{
+   const ext=filename.split(".").pop().toLowerCase();
+
+   if(["mp4","webm","mov"].includes(ext)){
+    return `<video controls playsinline preload="metadata" src="${filename}"></video>`;
+   }
+
+   return `<img src="${filename}" alt="Memory ${current+1}" onerror="this.style.display='none'">`;
+  }).join("<br><br>");
+ }else{
+  mediaHTML=`<div style="padding:45px 15px;background:#fff0f7;border:2px dashed #e8a5c2;border-radius:14px;color:#b05c82">📷<br><br>Photo goes here 🌸</div>`;
+ }
+
+ let stickerHTML=m.sticker?
+  `<img src="${m.sticker}" style="width:120px;display:block;margin:15px auto;object-fit:contain" alt="Memory sticker">`
+  :"";
+
+ memoryContent.innerHTML=`
+  <h1>${m.title}</h1>
+  <div class="memory-photo">
+   ${mediaHTML}
+   <div class="caption">A little moment to keep 🌸</div>
+  </div>
+  ${stickerHTML}
+  <div class="message"><p>${m.message}</p></div>
+  <div class="music-label">${m.song?"♫ Song for this memory":"♫ No song added"}</div>
+ `;
+
+ document.getElementById("backBtn").style.visibility=current===0?"hidden":"visible";
+
+ document.getElementById("nextBtn").textContent=current===memories.length-1?"See one last thing →":"Next memory →";
+
+ startSong(m.song);
+}
+
+/* MUSIC */
+
+function startSong(filename){
+
+ if(activeAudio){
+  activeAudio.pause();
+  activeAudio=null;
+ }
+
+ if(filename){
+  activeAudio=new Audio(filename);
+  activeAudio.loop=true;
+  activeAudio.volume=.35;
+
+  activeAudio.play().catch(()=>{});
+ }
+}
+
+function toggleMusic(){
+
+ if(activeAudio){
+  if(activeAudio.paused){
+   activeAudio.play().catch(()=>{});
+  }else{
+   activeAudio.pause();
+  }
+ }
+}
+
+/* MEMORY NAVIGATION */
+
+function nextMemory(){
+
+ if(current<memories.length-1){
+  current++;
+  renderMemory();
+ }else{
+  showSection("finalSection");
+  startFinalSong();
+  heartRain();
+ }
+}
+
+function prevMemory(){
+
+ if(current>0){
+  current--;
+  renderMemory();
+ }
+}
+
+/* FINAL MUSIC */
+
+function startFinalSong(){
+
+ if(activeAudio){
+  activeAudio.pause();
+  activeAudio=null;
+ }
+
+ if(finalAudio){
+  finalAudio.pause();
+  finalAudio=null;
+ }
+
+ finalAudio=new Audio("song6.m4a");
+ finalAudio.loop=true;
+ finalAudio.volume=.35;
+ finalAudio.play().catch(()=>{});
+}
+
+function toggleFinalMusic(){
+
+ if(!finalAudio){
+  startFinalSong();
+  return;
+ }
+
+ if(finalAudio.paused){
+  finalAudio.play().catch(()=>{});
+ }else{
+  finalAudio.pause();
+ }
+}
+
+/* HEART RAIN */
+
+function heartRain(){
+
+ const symbols=["💗","❤️","💞","💕","💓"];
+
+ for(let i=0;i<38;i++){
+
+  const h=document.createElement("div");
+  h.className="heart";
+
+  h.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=(3+Math.random()*4)+"s";
+  h.style.fontSize=(18+Math.random()*28)+"px";
+
+  document.body.appendChild(h);
+
+  setTimeout(()=>h.remove(),7500);
+ }
+}
+
+/* FLOWER RAIN */
+
+function flowerRain(){
+
+ const symbols=["🌻","🌷","🌸","🌼","💐","🌺"];
+
+ for(let i=0;i<45;i++){
+
+  const f=document.createElement("div");
+  f.className="flower-rain";
+
+  f.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+
+  f.style.left=Math.random()*100+"vw";
+  f.style.animationDuration=(3+Math.random()*5)+"s";
+  f.style.fontSize=(20+Math.random()*30)+"px";
+
+  document.body.appendChild(f);
+
+  setTimeout(()=>f.remove(),8000);
+ }
+}
+
+/* REPLAY */
+
+function restart(){
+
+ if(activeAudio){
+  activeAudio.pause();
+  activeAudio=null;
+ }
+
+ if(finalAudio){
+  finalAudio.pause();
+  finalAudio=null;
+ }
+
+ current=0;
+
+ document.getElementById("nameInput").value="";
+ document.getElementById("pinInput").value="";
+ document.getElementById("nameError").textContent="";
+ document.getElementById("pinError").textContent="";
+ document.getElementById("flowerMessage").textContent="";
+
+ showSection("nameSection");
+}
+
+</script>
+</body>
+</html>
