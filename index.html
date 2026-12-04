@@ -103,6 +103,33 @@ input{
  to{transform:translateY(110vh) rotate(360deg);opacity:.1}
 }
 
+.timer-box{
+ background:#fff0f7;
+ border:2px solid #f3b1cb;
+ border-radius:20px;
+ padding:18px 20px 14px;
+ min-width:80px;
+ text-align:center;
+ box-shadow:0 4px 14px #e85d9122
+}
+
+.timer-num{
+ font-size:clamp(2rem,7vw,2.8rem);
+ font-weight:800;
+ color:#d14c83;
+ line-height:1;
+ display:block
+}
+
+.timer-label{
+ font-size:.78rem;
+ color:#b07090;
+ margin-top:6px;
+ text-transform:uppercase;
+ letter-spacing:1px;
+ display:block
+}
+
 #finalText{
  font-size:clamp(1.4rem,4vw,2rem);
  color:#d14c83;font-weight:800
@@ -160,6 +187,21 @@ Batman image could not load. Check that batman.png is in the same folder as inde
 <br>
 <button onclick="checkPin()">Unlock 💗</button>
 <p id="pinError"></p>
+</section>
+
+<!-- SCREEN 3.5: TIMER -->
+<section id="timerSection" class="hidden">
+<h1>Since that night... 🌙💗</h1>
+<p style="color:#b05c82;font-size:1rem;margin-bottom:6px">18 November 2026 · 00:50 AM</p>
+<p style="margin-bottom:24px">We have been together for... 🥹</p>
+
+<div id="timerDisplay" style="
+  display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0
+"></div>
+
+<p style="font-size:1.05rem;color:#d14c83;margin-top:10px">And counting... forever 💗🌻</p>
+
+<button onclick="goToCelebration()" style="margin-top:22px">Keep going 💗</button>
 </section>
 
 <!-- SCREEN 4: CELEBRATION -->
@@ -278,7 +320,7 @@ End of slides 🥹 but starting of my infinitee lovee for uuu myy cutttieee my r
 function hideAll(){
  const sections=[
   "nameSection","batmanSection","pinSection",
-  "celebrationSection","flowerSection","introSection",
+  "timerSection","celebrationSection","flowerSection","introSection",
   "memorySection","finalSection"
  ];
 
@@ -318,12 +360,63 @@ function checkPin(){
  const pin=document.getElementById("pinInput").value.trim();
 
  if(pin==="1811"){
-  showSection("celebrationSection");
+  showSection("timerSection");
   heartRain();
+  startTimer();
  }else{
   document.getElementById("pinError").textContent=
    "Nopeee hehehee, try again 💗";
  }
+}
+
+/* TIMER */
+
+let timerInterval=null;
+
+const startDate=new Date("2026-11-18T00:50:00");
+
+function startTimer(){
+
+ if(timerInterval) clearInterval(timerInterval);
+
+ function tick(){
+  const now=new Date();
+  const diff=Math.max(0,now-startDate);
+
+  const totalSecs=Math.floor(diff/1000);
+  const secs=totalSecs%60;
+  const mins=Math.floor(totalSecs/60)%60;
+  const hrs=Math.floor(totalSecs/3600)%24;
+  const days=Math.floor(totalSecs/86400);
+
+  document.getElementById("timerDisplay").innerHTML=`
+   <div class="timer-box">
+    <span class="timer-num">${String(days).padStart(2,"0")}</span>
+    <span class="timer-label">Days</span>
+   </div>
+   <div class="timer-box">
+    <span class="timer-num">${String(hrs).padStart(2,"0")}</span>
+    <span class="timer-label">Hours</span>
+   </div>
+   <div class="timer-box">
+    <span class="timer-num">${String(mins).padStart(2,"0")}</span>
+    <span class="timer-label">Minutes</span>
+   </div>
+   <div class="timer-box">
+    <span class="timer-num">${String(secs).padStart(2,"0")}</span>
+    <span class="timer-label">Seconds</span>
+   </div>
+  `;
+ }
+
+ tick();
+ timerInterval=setInterval(tick,1000);
+}
+
+function goToCelebration(){
+ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+ showSection("celebrationSection");
+ heartRain();
 }
 
 /* CELEBRATION */
@@ -595,6 +688,8 @@ function restart(){
   finalAudio.pause();
   finalAudio=null;
  }
+
+ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
 
  current=0;
 
